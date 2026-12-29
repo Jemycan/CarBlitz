@@ -1,0 +1,1247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>CarBlitz</title>
+    <meta
+      name="description"
+      content="A free open-world racing game in your browser. City streets, desert, snow and forest. Nothing to install, no account."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff2e7e'/%3E%3Cpath d='M19 4 8 18h7l-2 10 11-14h-7z' fill='%23fff'/%3E%3C/svg%3E"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --pink: #ff2e7e;
+        --ink: #0d1016;
+        --w: #fff;
+        --f: 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        background: #10141b;
+        color: var(--w);
+        font: 600 16px/1.35 var(--f);
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      canvas#gl {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        outline: 0;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        min-height: 44px;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 2px;
+      }
+      .hide {
+        display: none !important;
+      }
+      .lay {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+      .lay > * {
+        pointer-events: auto;
+      }
+      h1,
+      h2 {
+        font-style: italic;
+        font-weight: 900;
+        line-height: 0.92;
+        letter-spacing: -0.01em;
+      }
+      .mark {
+        display: block;
+        aspect-ratio: 742 / 100;
+        color: var(--w);
+      }
+      #load {
+        background: #10141b;
+        z-index: 9;
+        transition: opacity 0.7s;
+      }
+      #load img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 60% 50%;
+      }
+      #load .foot {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 22vh 5vmin 5vmin;
+        background: linear-gradient(transparent, #0d1016e6 62%);
+      }
+      #load .mark {
+        width: min(620px, 78vw);
+      }
+      .stat {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 30px;
+        margin: 26px 0 12px;
+        font-size: 18px;
+      }
+      #tip {
+        opacity: 0.8;
+        text-align: right;
+      }
+      #bar {
+        height: 6px;
+        background: #ffffff2e;
+      }
+      #bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--pink);
+        transition: width 0.25s;
+      }
+      #title {
+        background: linear-gradient(90deg, #0d1016d9, #0d101699 32%, transparent 58%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 5vmin;
+      }
+      #title .mark {
+        width: min(560px, 72vw);
+        margin-bottom: 4vh;
+        filter: drop-shadow(0 4px 20px #0006);
+      }
+      #kept {
+        margin-top: 3vh;
+        font-size: 17px;
+        opacity: 0.85;
+      }
+      .menu {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .menu button {
+        font-size: clamp(20px, 3.4vh, 30px);
+        font-weight: 800;
+        font-style: italic;
+        padding: 4px 18px 4px 14px;
+        text-align: left;
+        transition: 0.12s;
+      }
+      .menu button:hover,
+      .menu button:focus-visible {
+        background: #fff;
+        color: var(--ink);
+      }
+      .menu .go {
+        background: var(--pink);
+        padding: 8px 40px 8px 16px;
+      }
+      #pau {
+        background: #0d1016a6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(6px);
+      }
+      .pc {
+        width: min(420px, 92vw);
+        max-height: 96vh;
+        overflow: auto;
+        background: #0d1016eb;
+        padding: 26px 28px;
+      }
+      .pc h2 {
+        font-size: 58px;
+      }
+      .pc p {
+        margin: 4px 0 14px;
+        font-size: 18px;
+      }
+      .pc .menu button {
+        width: 100%;
+        font-size: clamp(18px, 2.9vh, 25px);
+        min-height: 40px;
+      }
+      #pbtn,
+      #kbtn {
+        position: absolute;
+        right: 3.5vmin;
+        top: calc(3vmin + 44px);
+        background: #0d101699;
+        font-size: 15px;
+        min-height: 36px;
+        padding: 2px 14px;
+      }
+      #kbtn {
+        right: calc(3.5vmin + 74px);
+      }
+      #pbtn:hover,
+      #kbtn:hover {
+        background: #fff;
+      }
+      #board ~ #pbtn,
+      #board ~ #kbtn {
+        z-index: 2;
+      }
+      .panel {
+        position: absolute;
+        background: #0d1016eb;
+        padding: 22px 24px;
+        max-height: 92vh;
+        overflow: auto;
+      }
+      .panel h2 {
+        font-size: 38px;
+        margin-bottom: 14px;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .b {
+        background: #ffffff1c;
+        padding: 6px 18px;
+        font-weight: 800;
+        min-height: 44px;
+      }
+      .b:hover,
+      .b.on {
+        background: #fff;
+        color: var(--ink);
+      }
+      .b.p {
+        background: var(--pink);
+        color: #fff;
+      }
+      .b.p:hover {
+        background: #ff5c9a;
+      }
+      #evs {
+        left: 5vmin;
+        right: 5vmin;
+        top: 50%;
+        transform: translateY(-50%);
+        max-width: 1100px;
+        margin: auto;
+      }
+      .evg {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+        gap: 10px;
+      }
+      .ev {
+        text-align: left;
+        padding: 14px 16px;
+        min-height: 132px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        position: relative;
+        overflow: hidden;
+      }
+      .ev b {
+        font-size: 27px;
+        font-style: italic;
+        font-weight: 900;
+        line-height: 1;
+      }
+      .ev span {
+        opacity: 0.92;
+        font-size: 15px;
+      }
+      .ev svg {
+        position: absolute;
+        right: 10px;
+        top: 8px;
+        width: 88px;
+        height: 88px;
+        fill: none;
+        stroke: #fff;
+        stroke-width: 5;
+        stroke-linejoin: round;
+      }
+      .ev:hover {
+        filter: brightness(1.15);
+      }
+      #gar {
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: min(410px, 32vw);
+        min-width: 330px;
+        max-height: none;
+        display: flex;
+        flex-direction: column;
+      }
+      #gar.hide {
+        display: none;
+      }
+      #gar h2 {
+        font-size: 46px;
+        margin: 0;
+      }
+      #gc {
+        margin: 6px 0 4px;
+        line-height: 1.35;
+      }
+      .st {
+        display: grid;
+        grid-template-columns: 92px 1fr;
+        gap: 6px 10px;
+        margin: 14px 0;
+        font-size: 15px;
+        align-items: center;
+      }
+      .st i {
+        display: block;
+        position: relative;
+        height: 9px;
+        background: #fff2;
+      }
+      .st i b {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        background: #fff;
+      }
+      .st i .gn {
+        background: var(--pink);
+      }
+      #gt {
+        margin: 4px 0 12px;
+      }
+      #gt button:disabled {
+        opacity: 0.4;
+      }
+      #gx {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        margin-bottom: 14px;
+      }
+      .up {
+        display: grid;
+        grid-template-columns: 1fr auto 104px;
+        gap: 12px;
+        align-items: center;
+        padding: 5px 0;
+      }
+      .up b,
+      .lk b {
+        display: block;
+        font-size: 18px;
+        line-height: 1.15;
+      }
+      .up span {
+        font-size: 14px;
+        opacity: 0.75;
+      }
+      .pips {
+        display: flex;
+        gap: 4px;
+      }
+      .pips u {
+        width: 14px;
+        height: 14px;
+        background: #fff2;
+      }
+      .pips u.on {
+        background: var(--pink);
+      }
+      .up .b {
+        padding: 6px 8px;
+      }
+      .b.poor {
+        opacity: 0.5;
+      }
+      .lk {
+        padding: 6px 0 10px;
+      }
+      .lk .row {
+        gap: 6px;
+        margin-top: 5px;
+      }
+      .lk .b {
+        padding: 4px 11px;
+        min-height: 38px;
+        font-size: 15px;
+      }
+      .sws {
+        gap: 8px;
+      }
+      #gcn {
+        opacity: 0.8;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      #gcn ~ .b,
+      .b[data-a='prev'] {
+        padding-inline: 13px;
+      }
+      .sw {
+        width: 44px;
+        height: 44px;
+        min-height: 0;
+        border: 3px solid #fff3;
+      }
+      .sw.on {
+        border-color: #fff;
+      }
+      #set {
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: min(960px, 96vw);
+      }
+      #setg {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+        gap: 0 44px;
+      }
+      #set h3 {
+        font-size: 20px;
+        margin: 6px 0 2px;
+        color: var(--pink);
+      }
+      #set section + section h3 {
+        margin-top: 6px;
+      }
+      #set label {
+        display: grid;
+        grid-template-columns: 140px 1fr;
+        align-items: center;
+        gap: 10px;
+        min-height: 46px;
+      }
+      .rg {
+        display: grid;
+        grid-template-columns: 1fr 46px;
+        gap: 10px;
+        align-items: center;
+      }
+      output {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      select,
+      input[type='range'] {
+        font: inherit;
+        width: 100%;
+        accent-color: var(--pink);
+      }
+      select {
+        background: #262b35;
+        color: #fff;
+        border: 0;
+        padding: 9px;
+      }
+      #kys {
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: min(1180px, 96vw);
+      }
+      #kl {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 10px 34px;
+      }
+      #kl h3 {
+        font-size: 20px;
+        margin-bottom: 6px;
+        color: var(--pink);
+      }
+      .kr {
+        display: grid;
+        grid-template-columns: 112px 1fr auto;
+        gap: 12px;
+        align-items: center;
+        min-height: 42px;
+        border-top: 1px solid #ffffff1f;
+        font-size: 15px;
+        line-height: 1.2;
+      }
+      .kr kbd {
+        font: 800 15px var(--f);
+      }
+      .kr i {
+        font-style: normal;
+        color: #ffffffa6;
+        font-size: 14px;
+      }
+      #hud {
+        text-shadow: 0 1px 8px #0009;
+      }
+      #spd {
+        position: absolute;
+        right: 3vmin;
+        bottom: 2.5vmin;
+        width: 266px;
+        height: 266px;
+      }
+      #gau {
+        position: absolute;
+        right: calc(3vmin + 226px);
+        bottom: calc(2.5vmin - 18px);
+        width: 83px;
+        height: 292px;
+      }
+      #map {
+        position: absolute;
+        left: 3.5vmin;
+        bottom: 3.5vmin;
+        width: 196px;
+        height: 196px;
+        border-radius: 50%;
+        box-shadow: 0 0 0 3px #fffc;
+      }
+      #nav {
+        position: absolute;
+        left: 3.5vmin;
+        bottom: calc(3.5vmin + 208px);
+        padding: 5px 12px;
+        max-width: 240px;
+        background: #0d1016b3;
+        font-size: 15px;
+        line-height: 1.2;
+        text-shadow: none;
+      }
+      #nav b {
+        display: block;
+        font-size: 21px;
+        font-style: italic;
+        font-weight: 900;
+      }
+      #top {
+        position: absolute;
+        left: 3.5vmin;
+        top: 3vmin;
+        display: flex;
+        gap: 26px;
+        align-items: flex-end;
+      }
+      #top div {
+        font-size: 15px;
+      }
+      #top b {
+        display: block;
+        font-size: 46px;
+        font-style: italic;
+        font-weight: 900;
+        line-height: 0.95;
+        font-variant-numeric: tabular-nums;
+      }
+      #board {
+        position: absolute;
+        right: 3.5vmin;
+        top: calc(3vmin + 88px);
+        width: 214px;
+        font-size: 15px;
+      }
+      #board div {
+        display: flex;
+        justify-content: space-between;
+        padding: 3px 10px;
+        background: #0d101699;
+        margin-bottom: 2px;
+      }
+      #board .me {
+        background: var(--pink);
+      }
+      #skill {
+        position: absolute;
+        left: 50%;
+        top: 13%;
+        transform: translateX(-50%);
+        text-align: center;
+        transition: opacity 0.25s;
+      }
+      #skill b {
+        display: block;
+        font-size: 54px;
+        font-style: italic;
+        font-weight: 900;
+        line-height: 1;
+      }
+      #skill span {
+        font-size: 21px;
+        font-style: italic;
+      }
+      #big {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 27%;
+        text-align: center;
+        font-size: min(22vw, 200px);
+        font-weight: 900;
+        font-style: italic;
+        line-height: 0.9;
+        pointer-events: none;
+      }
+      #big.word {
+        top: 16%;
+        font-size: min(11vw, 96px);
+      }
+      #afloat {
+        position: absolute;
+        right: 62px;
+        bottom: 262px;
+        padding: 5px 12px;
+        background: #1c7ff2;
+        color: #fff;
+        font-weight: 800;
+        font-style: italic;
+        font-size: 15px;
+      }
+      #msg {
+        position: fixed;
+        z-index: 5;
+        pointer-events: none;
+        left: 50%;
+        bottom: 17%;
+        transform: translateX(-50%);
+        background: #0d1016d9;
+        padding: 9px 20px;
+        font-size: 19px;
+        text-align: center;
+        max-width: 84vw;
+        text-shadow: none;
+      }
+      #cr {
+        position: absolute;
+        right: 3.5vmin;
+        top: 3vmin;
+        font-size: 24px;
+        font-style: italic;
+        font-weight: 900;
+      }
+      #res {
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: min(560px, 94vw);
+      }
+      #res h2 {
+        font-size: 66px;
+      }
+      #res table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 10px 0 18px;
+        font-variant-numeric: tabular-nums;
+      }
+      #res td {
+        padding: 6px 8px;
+      }
+      #res td:last-child {
+        text-align: right;
+      }
+      #res .me {
+        background: var(--pink);
+      }
+      #wm {
+        position: absolute;
+        inset: 0;
+        background: rgb(18, 74, 110);
+      }
+      #wc {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+        touch-action: none;
+      }
+      #wm .b {
+        background: #0d1016d9;
+      }
+      #wm .b:hover {
+        background: #fff;
+      }
+      #wm .b.p {
+        background: var(--pink);
+      }
+      #wmx,
+      #wmz,
+      #wml,
+      #wmh,
+      #wmc {
+        position: absolute;
+      }
+      #wmx {
+        right: 3.5vmin;
+        top: 3vmin;
+      }
+      #wmz {
+        right: 3.5vmin;
+        bottom: 3.5vmin;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+      }
+      #wmz .b[aria-label] {
+        width: 48px;
+        padding: 0;
+        font-size: 26px;
+        line-height: 1;
+      }
+      #wml {
+        left: 3.5vmin;
+        bottom: 3.5vmin;
+        margin: 0;
+        padding: 12px 16px;
+        list-style: none;
+        background: #0d1016d9;
+        font-size: 15px;
+        line-height: 1.6;
+        pointer-events: none;
+      }
+      #wml i {
+        display: inline-block;
+        width: 24px;
+        height: 5px;
+        margin-right: 10px;
+        vertical-align: middle;
+      }
+      #wml .dirt {
+        background: repeating-linear-gradient(90deg, #ffcf96 0 6px, transparent 6px 9px);
+      }
+      #wmj {
+        margin-top: 4px;
+      }
+      #wmh,
+      #wmc {
+        left: 50%;
+        bottom: 3.5vmin;
+        transform: translateX(-50%);
+        background: #0d1016eb;
+      }
+      #wmh {
+        padding: 10px 20px;
+        font-size: 17px;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      #wmc {
+        width: 320px;
+        padding: 14px 16px 16px;
+      }
+      #wmc span {
+        display: block;
+        margin: 4px 0 12px;
+        font-size: 16px;
+        opacity: 0.8;
+      }
+      #wmc div {
+        display: flex;
+        gap: 8px;
+      }
+      #wmq {
+        position: absolute;
+        right: 6px;
+        top: 6px;
+        width: 34px;
+        height: 34px;
+        border: 0;
+        background: none;
+        color: #fff;
+        font-size: 26px;
+        line-height: 1;
+        opacity: 0.65;
+        cursor: pointer;
+      }
+      #wmq:hover {
+        opacity: 1;
+      }
+      #wmi {
+        position: absolute;
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 5px 22px;
+        min-width: 250px;
+        padding: 14px 18px 15px;
+        border-top: 5px solid #fff;
+        background: #0d1016f2;
+        font-size: 16px;
+        pointer-events: none;
+      }
+      #wmi.hide {
+        display: none;
+      }
+      #wmi b {
+        grid-column: 1 / -1;
+        font-size: 24px;
+        font-style: italic;
+        font-weight: 900;
+        line-height: 1.05;
+      }
+      #wmi span {
+        grid-column: 1 / -1;
+        margin-bottom: 6px;
+        opacity: 0.8;
+      }
+      #wmi i {
+        font-style: normal;
+        opacity: 0.7;
+      }
+      #wmi em {
+        font-style: normal;
+        font-weight: 700;
+        text-align: right;
+      }
+      #wmc b {
+        display: block;
+        padding-right: 28px;
+        font-size: 24px;
+        font-style: italic;
+        font-weight: 900;
+        line-height: 1.05;
+      }
+      #wmc .b {
+        flex: 1;
+        padding-left: 8px;
+        padding-right: 8px;
+        text-align: center;
+        white-space: nowrap;
+      }
+      #clip {
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: min(760px, 94vw);
+      }
+      #clip h2 {
+        font-size: 44px;
+      }
+      #clip video {
+        width: 100%;
+        display: block;
+        margin-bottom: 14px;
+        background: #000;
+      }
+      #clip video.hide {
+        display: none;
+      }
+      #cb {
+        height: 6px;
+        background: #fff3;
+        margin: 12px 0 16px;
+      }
+      #cb i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--pink);
+      }
+      #clip a {
+        text-decoration: none;
+        color: inherit;
+        display: inline-flex;
+        align-items: center;
+      }
+      #clip a.hide {
+        display: none;
+      }
+      .quick {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px 14px;
+        align-items: center;
+        margin: 0 0 16px;
+        font-size: 15px;
+      }
+      .quick .seg button {
+        flex: 1;
+        padding: 6px 8px;
+        font-size: 15px;
+      }
+      .seg {
+        display: flex;
+        background: #ffffff1c;
+      }
+      .seg button {
+        padding: 6px 16px;
+        min-height: 42px;
+        font-weight: 800;
+      }
+      .seg button:hover {
+        background: #ffffff2e;
+      }
+      .seg .on,
+      .seg .on:hover {
+        background: var(--pink);
+      }
+      #rset {
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: min(540px, 94vw);
+        padding: 26px 28px;
+      }
+      #rset h2 {
+        font-size: 50px;
+        margin-bottom: 6px;
+      }
+      #rsd {
+        margin-bottom: 18px;
+        font-size: 18px;
+      }
+      #diffs button {
+        flex: 1;
+        font-size: 19px;
+      }
+      #diffa {
+        margin: 8px 0 20px;
+        opacity: 0.85;
+      }
+      #rset .quick {
+        margin-bottom: 22px;
+      }
+      #touch button {
+        position: absolute;
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        background: #0d101680;
+        border: 2px solid #fff8;
+        font-size: 17px;
+        touch-action: none;
+      }
+      @media (max-width: 820px) {
+        #spd {
+          width: 168px;
+          height: 168px;
+          bottom: 106px;
+        }
+        #map {
+          width: 110px;
+          height: 110px;
+          bottom: auto;
+          top: 92px;
+        }
+        #board {
+          display: none;
+        }
+        #top b {
+          font-size: 32px;
+        }
+        #title {
+          background: #0d101699;
+        }
+        #gau {
+          width: 40px;
+          height: 140px;
+          right: calc(3vmin + 156px);
+          bottom: 109px;
+        }
+        #gar {
+          top: auto;
+          width: 100%;
+          max-height: 56vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="mark" viewBox="-22 0 742 100">
+        <!-- the name as cut road-sign letters; the Z is a bolt whose foot runs on like a lane line -->
+        <path
+          transform="skewX(-12)"
+          fill="currentColor"
+          fill-rule="evenodd"
+          d="M12 0H80V26H26V74H80V100H12L0 88V12ZM88 100V12L100 0H156L168 12V100H142V72H114V100ZM114 26V48H142V26ZM176 0H246L258 12V48L247 59L260 100H232L221 64H202V100H176ZM202 23V42H232V23ZM268 0H336L346 10V38L338 48L349 59V88L337 100H268ZM294 21V39H321V21ZM294 59V78H323V59ZM357 0H383V74H424V100H357ZM432 0H458V100H432ZM466 0H546V26H519V100H493V26H466ZM554 0H640V20L592 74H738V100H554V80L602 26H554Z"
+        />
+      </symbol>
+    </svg>
+    <canvas id="gl" tabindex="0"></canvas>
+    <div class="lay hide" id="hud">
+      <div id="top">
+        <div class="race">Position<b id="hp">8/8</b></div>
+        <div class="race">Lap<b id="hl">1/2</b></div>
+        <div class="race">Progress<b id="hk">0%</b></div>
+        <div class="race">Time<b id="ht">0:00.0</b></div>
+        <div class="free"><span id="hz">Meridian Road</span><b id="hc">09:30</b></div>
+      </div>
+      <div id="cr" class="free">0 CR</div>
+      <div id="board" class="race"></div>
+      <div id="skill"><b></b><span></span></div>
+      <div id="big"></div>
+      <div id="afloat" class="hide">Aquaplaning</div>
+      <button id="pbtn" class="b" data-a="pause" aria-label="Pause">Menu</button
+      ><button id="kbtn" class="b" data-a="controls">Controls: K</button>
+      <div id="nav" class="hide"><b></b><span></span></div>
+      <canvas id="map" width="392" height="392"></canvas><canvas id="gau" width="140" height="492"></canvas
+      ><canvas id="spd" width="532" height="532"></canvas>
+      <div id="touch" class="hide">
+        <button data-k="ArrowLeft" style="left: 16px; bottom: 20px" aria-label="Steer left">Left</button
+        ><button data-k="ArrowRight" style="left: 112px; bottom: 20px" aria-label="Steer right">Right</button
+        ><button data-k="ArrowUp" style="right: 16px; bottom: 20px">Gas</button
+        ><button data-k="ArrowDown" style="right: 112px; bottom: 20px">Brake</button>
+      </div>
+    </div>
+    <div id="msg" class="hide" role="status"></div>
+    <div class="lay hide" id="title">
+      <h1>
+        <svg class="mark" role="img" aria-label="CarBlitz"><use href="#mark" /></svg>
+      </h1>
+      <div class="menu">
+        <button class="go" data-a="free">Drive the island</button><button data-a="events">Races</button
+        ><button data-a="garage">Garage</button><button data-a="map">Map</button
+        ><button data-a="settings">Settings</button><button data-a="controls">Controls</button>
+      </div>
+      <p id="kept"></p>
+    </div>
+    <div class="lay hide" id="pau">
+      <div class="pc">
+        <h2>Paused</h2>
+        <p id="pw"></p>
+        <div class="quick">
+          <span>Weather</span>
+          <div class="seg" id="pwx"></div>
+          <span>Time</span>
+          <div class="seg" id="ptm">
+            <button data-hour="7.2">Dawn</button><button data-hour="13">Day</button
+            ><button data-hour="18.4">Dusk</button><button data-hour="22">Night</button>
+          </div>
+        </div>
+        <div class="menu">
+          <button class="go" data-a="free">Resume</button
+          ><button data-a="restart" class="inr">Restart race</button
+          ><button data-a="quit" class="inr">Quit race</button><button data-a="fix">Repair car</button
+          ><button data-a="events" class="inf">Races</button
+          ><button data-a="garage" class="inf">Garage and upgrades</button><button data-a="map">Map</button
+          ><button data-a="clip">Save replay clip</button><button data-a="settings">Settings</button
+          ><button data-a="controls">Controls</button><button data-a="home">Main menu</button>
+        </div>
+      </div>
+    </div>
+    <div class="lay hide" id="over">
+      <div class="panel hide" id="evs">
+        <div class="row" style="justify-content: space-between">
+          <h2>Races</h2>
+          <div class="row">
+            <button class="b" data-a="back">Back</button>
+          </div>
+        </div>
+        <div class="evg" id="evg"></div>
+      </div>
+      <div class="panel hide" id="rset">
+        <h2 id="rsn"></h2>
+        <p id="rsd"></p>
+        <div class="seg" id="diffs"></div>
+        <p id="diffa"></p>
+        <div class="quick">
+          <span class="laps">Laps</span>
+          <div class="seg laps" id="slaps"></div>
+          <span>Weather</span>
+          <div class="seg" id="swx"></div>
+          <span>Time</span>
+          <div class="seg" id="shr"></div>
+        </div>
+        <div class="row">
+          <button class="b p" data-a="start">Start race</button><button class="b" data-a="back">Back</button>
+        </div>
+      </div>
+      <div class="panel hide" id="gar">
+        <h2 id="gn"></h2>
+        <p id="gc"></p>
+        <div class="st" id="gs"></div>
+        <div class="row" id="gt">
+          <button class="b">Car</button><button class="b">Upgrades</button><button class="b">Looks</button>
+        </div>
+        <div id="gx"></div>
+        <div class="row">
+          <button class="b nav" data-a="prev">Previous</button><span id="gcn" class="nav"></span
+          ><button class="b nav" data-a="next">Next</button
+          ><button class="b p" data-a="pick" id="gb">Drive</button
+          ><button class="b" data-a="back">Back</button>
+        </div>
+      </div>
+      <div class="panel hide" id="set">
+        <div class="row" style="justify-content: space-between">
+          <h2>Settings</h2>
+          <button class="b" data-a="back">Back</button>
+        </div>
+        <div id="setg">
+          <section>
+            <h3>Picture</h3>
+            <label
+              >Quality<select id="sq">
+                <option value="low">Low</option>
+                <option value="med">Medium</option>
+                <option value="high">High</option>
+                <option value="ultra">Ultra</option>
+              </select></label
+            >
+            <label
+              >Motion blur<span class="rg"
+                ><input type="range" id="sm" min="0" max="1" step=".05" /><output id="smo"></output></span
+            ></label>
+            <label>Camera<select id="sc"></select></label>
+            <label
+              >Clock on screen<select id="sk">
+                <option value="0">Hidden</option>
+                <option value="1">Shown</option>
+              </select></label
+            >
+            <label
+              >Controls button<select id="sb">
+                <option value="1">Shown</option>
+                <option value="0">Hidden</option>
+              </select></label
+            >
+            <h3>World</h3>
+            <label
+              >Time of day<span class="rg"
+                ><input type="range" id="st" min="0" max="23.9" step=".1" /><output id="sto"></output></span
+            ></label>
+            <label>A day lasts<select id="sf"></select></label>
+            <label>Weather<select id="sw"></select></label>
+            <h3>Driving</h3>
+            <label
+              >Assists<select id="sa">
+                <option value="1">On, easier to drive</option>
+                <option value="0">Off, more slides</option>
+              </select></label
+            >
+            <label
+              >Driving line<select id="sl">
+                <option value="1">On</option>
+                <option value="0">Off</option>
+              </select></label
+            >
+            <label
+              >Crash damage<select id="sd">
+                <option value="2">Full: affects driving</option>
+                <option value="1">Looks only</option>
+                <option value="0">Off</option>
+              </select></label
+            >
+            <label
+              >Speed in<select id="su">
+                <option value="mph">mph</option>
+                <option value="kmh">km/h</option>
+              </select></label
+            >
+          </section>
+          <section>
+            <h3>Sound</h3>
+            <label
+              >Menu music<select id="smu">
+                <option value="1">On</option>
+                <option value="0">Off</option>
+              </select></label
+            >
+            <div id="svs"></div>
+          </section>
+        </div>
+      </div>
+      <div class="panel hide" id="kys">
+        <div class="row" style="justify-content: space-between">
+          <h2>Controls</h2>
+          <button class="b" data-a="back">Close</button>
+        </div>
+        <div id="kl"></div>
+      </div>
+      <div class="panel hide" id="res">
+        <h2 id="rh"></h2>
+        <p id="rp"></p>
+        <table id="rt"></table>
+        <div class="row">
+          <button class="b p" data-a="free">Back to the island</button
+          ><button class="b" data-a="again">Race again</button>
+        </div>
+      </div>
+      <div class="hide" id="wm">
+        <canvas id="wc" aria-label="Map of the island"></canvas>
+        <button class="b" id="wmx" data-a="back">Close map</button>
+        <div id="wmz">
+          <button class="b" data-a="map-in" aria-label="Zoom in">+</button
+          ><button class="b" data-a="map-out" aria-label="Zoom out">&minus;</button
+          ><button class="b" data-a="map-me">My car</button>
+        </div>
+        <ul id="wml">
+          <li><i style="background: #ffc83d"></i>Highway</li>
+          <li><i style="background: #fff"></i>Road</li>
+          <li><i style="background: #ff7fb2"></i>Circuit</li>
+          <li><i class="dirt"></i>Dirt trail</li>
+          <li id="wmj"></li>
+        </ul>
+        <div class="hide" id="wmi" role="status"></div>
+        <p id="wmh"></p>
+        <div class="hide" id="wmc">
+          <button id="wmq" data-a="map-clear" aria-label="Clear route" title="Clear route">&times;</button>
+          <b id="wmn"></b>
+          <span id="wmd"></span>
+          <div>
+            <button class="b p" id="wmr" data-a="race-here">Set up race</button
+            ><button class="b p" id="wmg" data-a="free">Drive there</button
+            ><button class="b" id="wmt" data-a="travel">Fast travel</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel hide" id="clip">
+        <h2>Replay clip</h2>
+        <p id="ct"></p>
+        <div id="cb"><i></i></div>
+        <video id="cv" class="hide" controls loop muted playsinline></video>
+        <div class="row">
+          <a class="b p hide" id="cs" download="carblitz-replay.mp4">Save video</a
+          ><button class="b" data-a="clipx" id="cx">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <div class="lay" id="load">
+      <img src="/*ART*/" alt="" />
+      <div class="foot">
+        <h1>
+          <svg class="mark" role="img" aria-label="CarBlitz"><use href="#mark" /></svg>
+        </h1>
+        <div class="stat">
+          <p id="lt">Starting</p>
+          <p id="tip"></p>
+        </div>
+        <div id="bar"><i></i></div>
+      </div>
+    </div>
+    <script>
+      /*BUNDLE*/
+    </script>
+  </body>
+</html>

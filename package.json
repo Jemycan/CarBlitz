@@ -1,0 +1,20 @@
+{
+  "name": "carblitz",
+  "version": "1.0.0",
+  "description": "An open-world driving game for the browser, built with Three.js.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "dev": "node build.mjs --serve",
+    "build": "node build.mjs",
+    "format": "prettier --write src build.mjs README.md docs"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "prettier": "^3.0.0"
+  }
+}
