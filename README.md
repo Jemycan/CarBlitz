@@ -34,10 +34,6 @@ no account to make.
 
 ## Trailer
 
-<p align="center">
-  <a href="docs/media/carblitz-trailer.mp4"><img src="docs/media/trailer-cover.jpg" alt="Play the CarBlitz trailer" width="100%" /></a>
-</p>
-
 Every shot was rendered by the game itself. The engines are the game's own sounds, and the music was written for
 the trailer.
 
