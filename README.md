@@ -34,6 +34,9 @@ no account to make.
 
 ## Trailer
 
+https://github.com/user-attachments/assets/a5d017bc-4338-4c2f-b67e-72b81677627c
+
+
 Every shot was rendered by the game itself. The engines are the game's own sounds, and the music was written for
 the trailer.
 
