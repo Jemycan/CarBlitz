@@ -867,6 +867,31 @@ export class Post {
     u.uSc.value.z /= 0.4;
   }
 
+  /**
+   * Draws once, while loading, everything that only shows up later: speed blur, light in the air, rain and
+   * snow. The graphics card prepares a shader on its first use, which would otherwise freeze a frame mid-drive.
+   */
+  async warmUp(front, camera) {
+    const { r } = this;
+    for (const [material, target] of [
+      [this.mVo, this.vo],
+      [this.mVb, this.vo2],
+      [this.mBu, this.bu],
+      [this.mGr, this.gr],
+    ]) {
+      drawPass(r, material, target);
+    }
+    r.setRenderTarget(null);
+    await r.compileAsync(front, camera);
+    const hidden = [];
+    front.traverse(object => {
+      if (!object.visible) hidden.push(object);
+      object.visible = true;
+    });
+    this.drawFront({ front, exposure: 1 }, camera, null, this.W, this.H);
+    for (const object of hidden) object.visible = false;
+  }
+
   render(scene, cam, o) {
     const r = this.r;
     const u = this.u;

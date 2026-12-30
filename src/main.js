@@ -180,6 +180,7 @@ async function warmUp() {
   updateVisibility(game.camera, true);
   game.renderer.setRenderTarget(game.post.sc);
   await game.renderer.compileAsync(game.scene, game.camera);
+  await game.post.warmUp(game.effects.front, game.camera);
   renderFrame(0.016);
   game.renderer.info.reset();
 }

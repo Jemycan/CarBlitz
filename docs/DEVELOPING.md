@@ -41,6 +41,8 @@ physics always agree.
 - **Add a road or track:** add an entry in `src/config/roads.js`. Terrain, junctions, markings, the
   map and traffic follow from it.
 - **Add a race:** add an entry in `src/config/events.js` naming that road.
+- **Change what search engines and shared links show:** the top of `src/index.html`, the about page and pictures in
+  `src/site/`, and the site's address, `SITE`, in `build.mjs`.
 - **Set the feedback form:** paste its address into `src/config/links.js`, and the button appears in the menu.
 - **Change how fast players earn:** `src/config/rewards.js` holds every payout.
 - **Change how a type of car drives:** `src/config/handling.js` describes each type (muscle, rally,

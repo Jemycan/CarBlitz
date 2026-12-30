@@ -139,11 +139,11 @@ Before each start you choose the difficulty, weather, time of day and, on closed
 |   5 | Timber Ridge       | Forest rally           | 1 lap          |   2.9 km |
 |   6 | Island Grand Tour  | Whole-island endurance | 1 lap          |  11.9 km |
 |   7 | Dust Bowl          | Off-road scramble      | 3 laps         |   4.1 km |
-|   8 | Switchback Hill    | Hill climb             | Point to point |   0.8 km |
+|   8 | Switchback Hill    | Hill climb             | Point to point |   0.7 km |
 |   9 | Palm Coast Sprint  | Coast sprint           | Point to point |   1.5 km |
-|  10 | Skyline Drive      | Alpine sprint          | Point to point |   2.5 km |
-|  11 | Dune Sea Raid      | Off-road raid          | Point to point |   1.3 km |
-|  12 | Airfield Drag      | Drag race              | Point to point |   0.6 km |
+|  10 | Skyline Drive      | Alpine sprint          | Point to point |   2.4 km |
+|  11 | Dune Sea Raid      | Off-road raid          | Point to point |   1.2 km |
+|  12 | Airfield Drag      | Drag race              | Point to point |   0.5 km |
 
 | Difficulty | Rivals                                       | Prize money |
 | :--------- | :------------------------------------------- | ----------: |

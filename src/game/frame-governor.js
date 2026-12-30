@@ -14,7 +14,8 @@ const JUDGE_EVERY = 1000; // milliseconds
 const SETTLE = 2500; // after a screen change, a pause or a jump across the island, while things load
 const STRIKES = 2; // slow judgements in a row before anything is given up, so a stutter costs nothing
 const RECOVER_AFTER = 4000; // steady time before asking for more
-const FORGIVE_AFTER = 45000; // how long a size that proved too much is left alone
+const FORGIVE_AFTER = 45000; // how long a size that proved too much is left alone, doubled each time it does so again
+const FORGIVE_AT_MOST = 600000;
 const LATE = 19; // milliseconds; a frame this long missed its place in 60 a second
 const SMALLER_OUTPUT = 0.85; // the last resort, because it softens everything
 const SCALE = { soft: 0.55, spare: 0.1, step: 0.05 };
@@ -34,10 +35,13 @@ let steadySince = 0;
 let settleUntil = 0;
 let strikes = 0;
 let lastMode = '';
-const tooMuch = { scale: 9, at: 0 }; // the size that last proved too much
+const tooMuch = { scale: 9, at: 0, wait: FORGIVE_AFTER }; // the size that last proved too much
+let onTrial = false; // a larger size was just tried: one slow judgement is enough to take it back
 
 export function resetGovernor() {
   tooMuch.scale = 9;
+  tooMuch.wait = FORGIVE_AFTER;
+  onTrial = false;
   settle(performance.now());
 }
 
@@ -49,7 +53,7 @@ function settle(now) {
 }
 
 export function governFrameRate(ms, now) {
-  if (ms > 250 || document.hidden || game.mode !== lastMode) {
+  if (ms > 250 || document.hidden || !(document.hasFocus() || game.alwaysAwake) || game.mode !== lastMode) {
     lastMode = game.mode;
     settle(now);
   }
@@ -64,14 +68,21 @@ export function governFrameRate(ms, now) {
   const late = sorted.filter(t => t > LATE).length / sorted.length;
   if (late > 0.08 || typical > 17.6) {
     steadySince = now;
-    if (++strikes < STRIKES) return;
+    if (++strikes < STRIKES && !onTrial) return;
     strikes = 0;
+    if (onTrial) tooMuch.wait = Math.min(FORGIVE_AT_MOST, tooMuch.wait * 2);
     Object.assign(tooMuch, { scale: game.post.scale, at: now });
+    if (onTrial) {
+      onTrial = false;
+      lower(1);
+      return;
+    }
     lower(typical > 20 || late > 0.3 ? 2 : 1);
     return;
   }
   strikes = 0;
-  if (now - tooMuch.at > FORGIVE_AFTER) tooMuch.scale = 9;
+  onTrial = false;
+  if (now - tooMuch.at > tooMuch.wait) tooMuch.scale = 9;
   if (late < 0.03 && now - steadySince > RECOVER_AFTER) {
     steadySince = now;
     raise();
@@ -103,7 +114,10 @@ function raise() {
     return;
   }
   const next = Math.min(best, scale + SCALE.step);
-  if (next > scale && next < tooMuch.scale - 0.01) setScale(next);
+  if (next > scale && next < tooMuch.scale - 0.01) {
+    setScale(next);
+    onTrial = true;
+  }
 }
 
 function setOutput(share) {

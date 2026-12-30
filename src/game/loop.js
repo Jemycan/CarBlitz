@@ -36,9 +36,20 @@ const MUSIC_MOODS = {
 };
 
 let lastFrameAt = 0;
+let resting = false;
+
+/**
+ * A game left open behind another window shares the graphics card with whatever is in front, often another
+ * game. It draws every other frame until it is clicked again; nobody can steer it meanwhile.
+ */
+function sitsOut() {
+  resting = !resting && !document.hasFocus() && !game.alwaysAwake;
+  return resting;
+}
 
 export function onFrame(now) {
   requestAnimationFrame(onFrame);
+  if (sitsOut()) return;
   const ms = now - lastFrameAt;
   lastFrameAt = now;
   const dt = clamp(ms / 1000, 0.001, 0.05);

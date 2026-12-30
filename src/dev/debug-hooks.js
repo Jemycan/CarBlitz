@@ -19,6 +19,7 @@ import { ramps } from '../world/ramps.js';
 import * as network from '../world/road-network.js';
 
 export function exposeDebugHooks() {
+  game.alwaysAwake = true; // timings are taken from a console, which has the focus
   globalThis.BLITZ = {
     game,
     save,

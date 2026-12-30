@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>About CarBlitz: Free Browser Driving Game With 20 Cars and 12 Races</title>
+    <meta
+      name="description"
+      content="Everything in CarBlitz, a free 3D open-world driving game for your browser: 20 cars, 12 races, upgrades, stunt jumps, weather, controls and what you need to play."
+    />
+    <link rel="canonical" href="%SITE%/about" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CarBlitz" />
+    <meta property="og:title" content="About CarBlitz, a free open-world driving game" />
+    <meta property="og:description" content="20 cars, 12 races and one island, in your browser." />
+    <meta property="og:url" content="%SITE%/about" />
+    <meta property="og:image" content="%SITE%/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --pink: #ff2e7e;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        background: #10141b;
+        color: #e9edf3;
+        font:
+          500 19px/1.6 'Avenir Next',
+          'Segoe UI',
+          Roboto,
+          'Helvetica Neue',
+          sans-serif;
+      }
+      main,
+      header div {
+        width: min(1080px, 90vw);
+        margin: auto;
+      }
+      header {
+        background:
+          linear-gradient(90deg, #0d1016e6 20%, #0d101640),
+          url(/media/city.jpg) 50% 55% / cover;
+        padding: 13vh 0 11vh;
+      }
+      h1,
+      h2 {
+        font-family:
+          'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+        font-style: italic;
+        font-weight: 900;
+        line-height: 1;
+        color: #fff;
+      }
+      h1 {
+        font-size: clamp(40px, 6.4vw, 76px);
+        max-width: 13em;
+      }
+      h2 {
+        font-size: clamp(30px, 3.6vw, 44px);
+        margin: 64px 0 16px;
+      }
+      h3 {
+        margin-top: 22px;
+        color: #fff;
+      }
+      p,
+      li,
+      dd {
+        max-width: 68ch;
+      }
+      header p {
+        margin: 22px 0 28px;
+        max-width: 52ch;
+      }
+      a {
+        color: #ff7fb0;
+      }
+      .go {
+        display: inline-block;
+        background: var(--pink);
+        color: #fff;
+        font-weight: 800;
+        font-style: italic;
+        font-size: 23px;
+        padding: 10px 34px;
+        text-decoration: none;
+      }
+      .go:hover,
+      .go:focus-visible {
+        background: #fff;
+        color: #0d1016;
+      }
+      .shots {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 14px;
+        margin-top: 26px;
+      }
+      img,
+      video {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      figcaption {
+        padding-top: 6px;
+        font-size: 16px;
+        opacity: 0.8;
+      }
+      ul {
+        padding-left: 1.2em;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        max-width: 760px;
+      }
+      td,
+      th {
+        text-align: left;
+        padding: 8px 18px 8px 0;
+        border-bottom: 1px solid #ffffff1f;
+      }
+      footer {
+        margin: 72px 0 48px;
+        font-size: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>CarBlitz is a free open-world driving game you play in your browser</h1>
+        <p>
+          Race, drift, jump and crash your way around one big island, from neon city streets to snowy passes.
+          There is nothing to download and no account to make.
+        </p>
+        <a class="go" href="/">Play CarBlitz</a>
+      </div>
+    </header>
+    <main>
+      <h2>Trailer</h2>
+      <video
+        controls
+        preload="none"
+        playsinline
+        poster="/media/trailer-cover.jpg"
+        width="1280"
+        height="720"
+        src="/carblitz-trailer.mp4"
+      ></video>
+
+      <h2>Drive anywhere on the island</h2>
+      <p>
+        City, coast, farmland, forest, desert and mountains are joined by highways, back roads and off-road
+        trails. Traffic keeps its distance, people walk the pavements, and a full day and night passes while
+        you drive. Five kinds of weather change the grip under your tyres, from clear skies to thunderstorms.
+      </p>
+      <div class="shots">
+        <figure>
+          <img
+            loading="lazy"
+            src="/media/driving.jpg"
+            alt="Driving a sports car through the city in the rain in CarBlitz"
+          />
+          <figcaption>Downtown in the rain</figcaption>
+        </figure>
+        <figure>
+          <img
+            loading="lazy"
+            src="/media/snow.jpg"
+            alt="A yellow rally car on a snowy mountain road in CarBlitz"
+          />
+          <figcaption>Frostfang Pass</figcaption>
+        </figure>
+        <figure>
+          <img
+            loading="lazy"
+            src="/media/desert.jpg"
+            alt="A pink trophy truck crossing the desert in CarBlitz"
+          />
+          <figcaption>Dune Sea Trail</figcaption>
+        </figure>
+      </div>
+
+      <h2>Realistic car physics, drifting and crashes</h2>
+      <p>
+        Every wheel has its own grip and suspension, worked out 240 times a second. A muscle car spins its
+        wheels, a rally car digs in on snow, and slick tyres are glued to a dry road and lost on a wet one.
+        Hold the handbrake into a turn to drift, hit nitro on the straights, and watch the bodywork crumple
+        when it goes wrong. Hold R to rewind a mistake.
+      </p>
+
+      <h2>12 races against seven rivals</h2>
+      <p>
+        Pick the difficulty, weather and time of day before every start. Harder races pay up to twice as much.
+      </p>
+      <table>
+        <tr>
+          <th>Race</th>
+          <th>What it is</th>
+        </tr>
+        <tr>
+          <td>Silverlake Circuit</td>
+          <td>Circuit race</td>
+        </tr>
+        <tr>
+          <td>Downtown Ring</td>
+          <td>Street race through the city</td>
+        </tr>
+        <tr>
+          <td>Red Mesa Rally</td>
+          <td>Desert rally</td>
+        </tr>
+        <tr>
+          <td>Frostfang Pass</td>
+          <td>Snowy mountain road</td>
+        </tr>
+        <tr>
+          <td>Timber Ridge</td>
+          <td>Forest rally</td>
+        </tr>
+        <tr>
+          <td>Island Grand Tour</td>
+          <td>One lap of the whole island</td>
+        </tr>
+        <tr>
+          <td>Dust Bowl</td>
+          <td>Off-road scramble</td>
+        </tr>
+        <tr>
+          <td>Switchback Hill</td>
+          <td>Hill climb</td>
+        </tr>
+        <tr>
+          <td>Palm Coast Sprint</td>
+          <td>Coast sprint</td>
+        </tr>
+        <tr>
+          <td>Skyline Drive</td>
+          <td>Alpine sprint</td>
+        </tr>
+        <tr>
+          <td>Dune Sea Raid</td>
+          <td>Off-road raid</td>
+        </tr>
+        <tr>
+          <td>Airfield Drag</td>
+          <td>Drag race</td>
+        </tr>
+      </table>
+
+      <h2>20 cars to buy, tune and paint</h2>
+      <p>
+        Start with a supercar and a rally hatch, then earn credits for muscle cars, drift coupes, off-road
+        trucks and hypercars. Eight upgrades cover the engine, turbo, tyres, brakes, suspension, weight, nitro
+        and bodywork, and you choose the paint, livery, wheels, wing and underglow.
+      </p>
+      <div class="shots">
+        <figure>
+          <img loading="lazy" src="/media/garage.jpg" alt="The Vortex GT supercar in the CarBlitz garage" />
+          <figcaption>The garage</figcaption>
+        </figure>
+        <figure>
+          <img
+            loading="lazy"
+            src="/media/jump.jpg"
+            alt="An orange pickup in mid-air above a stunt ramp in CarBlitz"
+          />
+          <figcaption>One of 23 stunt jumps</figcaption>
+        </figure>
+        <figure>
+          <img
+            loading="lazy"
+            src="/media/race.jpg"
+            alt="Two cars side by side on the CarBlitz race circuit"
+          />
+          <figcaption>Silverlake Circuit</figcaption>
+        </figure>
+      </div>
+
+      <h2>Questions</h2>
+      <h3>Is CarBlitz free?</h3>
+      <p>Yes. The whole game is free, with no account and nothing to install.</p>
+      <h3>What do I need to play?</h3>
+      <p>
+        A computer with an up-to-date browser such as Chrome, Edge, Brave, Firefox or Safari, with hardware
+        acceleration turned on. A keyboard or a gamepad works best.
+      </p>
+      <h3>Is my progress saved?</h3>
+      <p>
+        Yes, by itself, in the browser you play in. Clearing that browser's site data, or playing in a private
+        window, loses it.
+      </p>
+      <h3>How do I make it run faster?</h3>
+      <p>
+        Close other games and videos, keep the game in one tab, and plug a laptop in. You can also pick a
+        lighter graphics setting in Settings.
+      </p>
+
+      <footer>
+        <a class="go" href="/">Play CarBlitz</a>
+        <p style="margin-top: 28px">
+          <a href="%FEEDBACK%">Give feedback or report a bug</a>. © 2026 CarBlitz, all rights reserved.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
