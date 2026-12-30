@@ -114,6 +114,7 @@ export function startRace(event, conditions = {}) {
     time: 0,
     countdown: 4.2,
     lastBeep: 9,
+    bays: [0, 0], // cars cooling down on each side of the road
     done: false,
   };
   fillGrid(R.kind === 'dirt', difficulty.field);
@@ -172,10 +173,19 @@ export function trackProgress(dt) {
     c.lastSample = c.d.i;
     if (!c.finishedAt && c.progress >= race.length) {
       c.finishedAt = race.time;
+      sendToCoolDown(c);
       if (c.me) finishRace();
     }
   }
   if (game.mode !== 'count') race.time += dt;
+}
+
+/** Shares the finishers out between the two sides of the road, each to the side it is already on if there is room. */
+function sendToCoolDown(c) {
+  const { bays } = game.race;
+  let side = c.d.lateral >= 0 ? 1 : 0;
+  if (bays[side] > bays[1 - side] + 1) side = 1 - side;
+  c.d.finish(side ? 1 : -1, bays[side]++);
 }
 
 function finishRace() {

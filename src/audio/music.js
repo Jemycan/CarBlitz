@@ -9,7 +9,7 @@ const STEP = 60 / TEMPO / 4; // a sixteenth note, seconds
 const STEPS_IN_BAR = 16;
 const BOOK_AHEAD = 0.35; // seconds
 const LOOK_EVERY = 90; // milliseconds
-const FADE = { in: 0.9, out: 0.45 }; // time constants, seconds
+const FADE = { in: 0.25, out: 0.45 }; // time constants, seconds
 
 /** One chord a bar, as MIDI notes: bass first, then the pad. */
 const CHORDS = {

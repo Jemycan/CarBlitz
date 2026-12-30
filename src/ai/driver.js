@@ -13,6 +13,7 @@ const REACTION = 0.14; // seconds between turning the wheel and the car answerin
 const PLAN_INTERVAL = 0.12; // seconds between lane decisions
 const CAR_WIDTH = 2.35; // side-by-side clearance, metres
 const LANES = 9;
+const COOL_DOWN = { speed: 15, braking: 5.5, stopping: 0.62, bay: 9, lastBay: 14 }; // m/s, m/s², share of grip, metres, metres
 
 export class Driver {
   /** `skill` 1 drives at the car's limit; `nerve` 0..1 is how willing it is to pass and brake late. */
@@ -39,6 +40,23 @@ export class Driver {
     this.slip = 0; // seconds left of a small mistake
     this.nextSlip = 15 + Math.random() * 40;
     this.follow = Infinity; // speed limit set by the car in front
+    this.coolDown = null; // set once the race is over for this car
+  }
+
+  /**
+   * Past the finish line: ease off and keep to one side of the road, leaving the rest to cars still racing.
+   * On a sprint, pull up in parking bay `bay` of that side, counted back from the end of the road.
+   */
+  finish(side, bay) {
+    const { R, v } = this;
+    const room = Math.min(R.hw * 0.5, R.hw - 1.5);
+    this.coolDown = {
+      lateral: side * room,
+      speed: v.speed,
+      stopAt: R.closed ? Infinity : (R.n - 1) * R.step - COOL_DOWN.lastBay - bay * COOL_DOWN.bay,
+    };
+    this.shift = null;
+    this.slip = 0;
   }
 
   /** Finds the nearest sample of the road, searching near the last one unless `everywhere`. */
@@ -82,7 +100,7 @@ export class Driver {
       else this.planLane(traffic);
     }
     this.shift ??= this.lateral - this.pathAt(this.i + this.along / this.R.step, cruise);
-    this.shift = damp(this.shift, this.lane, 2.2, dt);
+    this.shift = damp(this.shift, this.lane, this.coolDown ? 0.9 : 2.2, dt);
     this.steer(cruise);
     this.pedals(this.targetSpeed(dt, pace, cruise), cruise);
     this.checkStuck(dt, cruise);
@@ -90,6 +108,7 @@ export class Driver {
 
   /** Lateral position of the path at a fractional sample: the racing line, or the centre. */
   pathAt(sample, cruise) {
+    if (this.coolDown) return this.coolDown.lateral;
     if (cruise) return 0;
     const i = Math.floor(sample);
     const { offset } = this.line;
@@ -138,6 +157,14 @@ export class Driver {
       }
     }
     for (const { o, gap } of rivals) {
+      if (this.coolDown) {
+        // nobody is racing any more: keep a safe distance
+        const inFront = Math.abs(this.lateral - o.lateral) < 2.4 && gap > 3.5;
+        if (inFront && gap < 9 + v.speed) {
+          this.follow = Math.min(this.follow, Math.max(0, o.v.speed + (gap - 8) * 0.6));
+        }
+        continue;
+      }
       const blocked = Math.abs(this.lateral - o.lateral) < 2 && gap > 3.5;
       if (blocked && gap < 7 + v.speed * 0.28) {
         this.follow = Math.min(this.follow, o.v.speed + (gap - 5.4) * (1.1 + this.nerve));
@@ -208,7 +235,7 @@ export class Driver {
   curveAt(sample, cruise) {
     const { curve } = this.line;
     const i = Math.floor(sample);
-    if (!cruise) return lerp(curve[this.R.w(i)], curve[this.R.w(i + 1)], sample - i);
+    if (!cruise && !this.coolDown) return lerp(curve[this.R.w(i)], curve[this.R.w(i + 1)], sample - i);
     const { tx, tz, step } = this.R;
     const a = this.R.w(i - 2);
     const b = this.R.w(i + 2);
@@ -222,6 +249,8 @@ export class Driver {
     let speed = Infinity;
     for (let k = 0; k <= look; k++) speed = Math.min(speed, this.speeds[R.w(this.i + k * this.dir)]);
     if (cruise) return Math.min(cruise, speed * 0.6, this.follow);
+
+    if (this.coolDown) return Math.min(this.coolDownSpeed(dt), speed * 0.8, this.follow);
 
     this.nextSlip -= dt;
     if (this.nextSlip < 0) {
@@ -241,6 +270,17 @@ export class Driver {
     return speed;
   }
 
+  /** Slowing gently to a stroll, or to a stop in the parking bay. */
+  coolDownSpeed(dt) {
+    const { coolDown, R, v } = this;
+    coolDown.speed = Math.max(COOL_DOWN.speed, coolDown.speed - COOL_DOWN.braking * dt);
+    const left = coolDown.stopAt - this.i * R.step - this.along;
+    const grip = this.line.grip[this.i] * v.c.grip * GRAVITY * COOL_DOWN.stopping;
+    const blocked = !R.closed && this.follow < 1; // someone has parked in the way: here will do
+    this.hold ||= (left < 1 || blocked) && v.speed < 2;
+    return Math.min(coolDown.speed, Math.sqrt(2 * grip * Math.max(0, left)));
+  }
+
   pedals(target, cruise) {
     const { v } = this;
     const input = v.in;
@@ -249,14 +289,15 @@ export class Driver {
     input.b = error < -1.2 ? clamp(-error * 0.17) : 0;
     input.h = 0;
     const straight = this.line.bend[this.R.w(this.i + 8 * this.dir)] < 0.002;
-    const wantsNitro = !cruise && error > 7 && straight && v.speed > 18 && this.dist < this.R.hw;
+    const wantsNitro =
+      !cruise && !this.coolDown && error > 7 && straight && v.speed > 18 && this.dist < this.R.hw;
     input.n = wantsNitro && v.nitro > (input.n ? 0.03 : 0.4) ? 1 : 0;
     if (this.hold) {
       input.t = input.b = input.n = 0;
       input.h = 1;
     }
     // end of an open road: turn round when cruising, pull up after a sprint
-    if (!this.R.closed) {
+    if (!this.R.closed && !this.coolDown) {
       const left = this.dir > 0 ? this.R.n - 1 - this.i : this.i;
       if (left < 12 && cruise) this.dir *= -1;
       else if (left < 10) {
@@ -281,10 +322,14 @@ export class Driver {
 
   checkStuck(dt, cruise) {
     const { v } = this;
-    const waiting = this.hold || (cruise && this.follow < 2);
+    const waiting = this.hold || ((cruise || this.coolDown) && this.follow < 2);
     this.stuck = waiting || v.speed > 3 ? Math.max(0, this.stuck - dt * 2) : this.stuck + dt;
     this.lostFor = this.lost && !waiting ? this.lostFor + dt : 0;
     if (this.stuck === 0) this.triedReverse = false;
+    if (this.coolDown && !this.R.closed && this.stuck > 1.6) {
+      this.hold = true; // boxed in after a sprint: stay put
+      return;
+    }
     const upsideDown = v.up.y < 0.2 && v.speed < 3;
     if (v.p.y < -0.6 || upsideDown || this.dist > 70 || this.stuck > 5 || this.lostFor > 7) this.reset();
     else if (this.stuck > 1.6 && !this.triedReverse) {
@@ -313,7 +358,13 @@ export class Driver {
     this.triedReverse = false;
     this.shift = null;
     this.lane = 0;
-    this.v.place(R.x[i], R.z[i], Math.atan2(R.tx[i] * dir, R.tz[i] * dir), 8);
+    const side = this.coolDown?.lateral || 0;
+    this.v.place(
+      R.x[i] + R.tz[i] * side,
+      R.z[i] - R.tx[i] * side,
+      Math.atan2(R.tx[i] * dir, R.tz[i] * dir),
+      8,
+    );
   }
 
   /** True when the road at sample `i` is clear of junctions, for placing cars. */

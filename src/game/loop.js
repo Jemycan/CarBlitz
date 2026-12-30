@@ -42,7 +42,7 @@ export function onFrame(now) {
   const ms = now - lastFrameAt;
   lastFrameAt = now;
   const dt = clamp(ms / 1000, 0.001, 0.05);
-  if (game.clipBusy) return;
+  if (game.clipBusy || game.mode === 'trailer') return;
   governFrameRate(ms, now);
   tick(dt);
 }

@@ -37,10 +37,12 @@ export function bindInput() {
     }
   });
   // browsers keep a page silent until the player does something
-  for (const kind of ['pointerdown', 'keydown']) {
-    addEventListener(kind, () => game.sound.start(), { once: true, capture: true });
+  for (const kind of ['pointerdown', 'pointerup', 'keydown']) {
+    addEventListener(kind, () => game.sound.running || game.sound.start(), { capture: true });
   }
-  document.addEventListener('visibilitychange', () => game.sound.sleep(document.hidden));
+  document.addEventListener('visibilitychange', () => {
+    if (game.mode !== 'trailer') game.sound.sleep(document.hidden);
+  });
   document.addEventListener('pointerover', e => {
     const b = e.target.closest?.('[data-a]');
     if (b && !b.contains(e.relatedTarget)) game.sound.hover();

@@ -24,7 +24,7 @@ export const RIVAL_NAMES = ['Mika', 'Dede', 'Juno', 'Tariq', 'Sol', 'Wren', 'Kaz
 
 /** Samples kept clear at each end of a sprint, for the grid and for stopping. */
 const RUN_UP = 24;
-const RUN_OFF = 24;
+const RUN_OFF = 40;
 
 /** Where an event starts, and how many centreline samples long it is. */
 export function courseOf(event, road) {

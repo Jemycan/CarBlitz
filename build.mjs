@@ -10,6 +10,7 @@ import http from 'node:http';
 
 const PORT = 5178;
 const OUTPUT = 'dist/index.html';
+const TRAILER = 'docs/media/carblitz-trailer.mp4';
 const isDev = process.argv.includes('--serve');
 
 /** Bundles the game and returns the finished HTML page. */
@@ -25,10 +26,11 @@ async function buildPage() {
     define: { DEV: String(isDev) },
   });
   const script = result.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
-  const art = fs.readFileSync('src/assets/loading.jpg', 'base64');
+  const picture = name => `data:image/jpeg;base64,${fs.readFileSync(`src/assets/${name}`, 'base64')}`;
   return fs
     .readFileSync('src/index.html', 'utf8')
-    .replace('/*ART*/', () => `data:image/jpeg;base64,${art}`)
+    .replace('/*ART*/', () => picture('loading.jpg'))
+    .replace('/*TRAILER_COVER*/', () => picture('trailer-cover.jpg'))
     .replace('/*BUNDLE*/', () => script);
 }
 
@@ -36,6 +38,12 @@ async function handleRequest(request, response) {
   if (request.url.startsWith('/favicon')) {
     response.writeHead(204);
     response.end();
+    return;
+  }
+  if (request.url.endsWith('.mp4')) {
+    const video = fs.readFileSync(TRAILER);
+    response.writeHead(200, { 'content-type': 'video/mp4', 'content-length': video.length });
+    response.end(video);
     return;
   }
   try {
@@ -54,5 +62,7 @@ if (isDev) {
   const page = await buildPage();
   fs.mkdirSync('dist', { recursive: true });
   fs.writeFileSync(OUTPUT, page);
+  fs.copyFileSync(TRAILER, 'dist/carblitz-trailer.mp4');
+  fs.copyFileSync('src/assets/headers.txt', 'dist/_headers');
   console.log(`${OUTPUT} ${Math.round(page.length / 1024)} KB`);
 }

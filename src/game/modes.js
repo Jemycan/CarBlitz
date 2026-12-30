@@ -12,6 +12,7 @@ import { startFreeRoam, startRace } from './race.js';
 import { game } from './state.js';
 import { recordClip } from '../replay/clip.js';
 import { showGarage } from '../ui/garage.js';
+import { playTrailer, stopTrailer } from '../ui/trailer.js';
 import { openRaceSetup, showRaceMenu, showRaceSetup, startChosenRace } from '../ui/race-menu.js';
 import { clearToast, toast } from '../ui/toast.js';
 import { mapAction, openWorldMap, pickedEvent } from '../ui/world-map.js';
@@ -26,6 +27,7 @@ export function showProgress() {
 }
 
 export function setMode(m) {
+  if (game.mode === 'trailer' && m !== 'trailer') stopTrailer();
   game.mode = m;
   const g = m === 'free' || m === 'race' || m === 'count';
   show('hud', g);
@@ -39,7 +41,8 @@ export function setMode(m) {
   }
 
   if (m === 'title') showProgress();
-  show('over', !g && m !== 'title' && m !== 'pause');
+  show('trl', m === 'trailer');
+  show('over', !g && m !== 'title' && m !== 'pause' && m !== 'trailer');
   for (const [id, k] of [
     ['gar', 'garage'],
     ['set', 'settings'],
@@ -109,6 +112,12 @@ export function runAction(a) {
     game.previousMode = 'title';
     game.orbit.a = 0.7;
     setMode('title');
+    return;
+  }
+
+  if (a === 'trailer') {
+    openScreen('trailer');
+    playTrailer();
     return;
   }
 

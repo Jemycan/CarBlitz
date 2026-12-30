@@ -9,7 +9,7 @@
     />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff2e7e'/%3E%3Cpath d='M19 4 8 18h7l-2 10 11-14h-7z' fill='%23fff'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312141f'/%3E%3Cpath d='M8.5 14 11 8.1Q11.6 6.5 13.4 6.5h5.2q1.8 0 2.4 1.6L23.5 14z' fill='%238fd8ff'/%3E%3Cpath d='M3 17.5q0-3.6 3.6-4h18.8q3.6.4 3.6 4V24h-1.5v3h-5v-3h-13v3h-5v-3H3z' fill='%23ff2e7e'/%3E%3Cpath d='m5 16.2 7 1.700v2.6H5zM27 16.2l-7 1.700v2.6h7z' fill='%23fff'/%3E%3C/svg%3E"
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <style>
@@ -143,12 +143,72 @@
         font-size: 17px;
         opacity: 0.85;
       }
+      #trb {
+        position: absolute;
+        right: 5vmin;
+        bottom: 5vmin;
+        width: min(300px, 26vw);
+        padding: 0;
+        background: #0d1016d9;
+        text-align: left;
+        font-size: 17px;
+        font-weight: 800;
+        font-style: italic;
+      }
+      #trb img {
+        display: block;
+        width: 100%;
+      }
+      #trb span {
+        display: block;
+        padding: 8px 14px;
+      }
+      #trb:hover,
+      #trb:focus-visible {
+        background: var(--pink);
+      }
+      #trl {
+        display: grid;
+        place-items: center;
+        background: #0a0c11;
+      }
+      #trv {
+        width: 100vw;
+        height: 100vh;
+        object-fit: contain;
+        outline: none;
+      }
+      #trl button {
+        position: absolute;
+        top: 3vmin;
+        right: 3vmin;
+        padding: 6px 18px;
+        background: var(--pink);
+        font-weight: 800;
+        font-style: italic;
+      }
+      #load.ready {
+        cursor: pointer;
+      }
+      #load.ready #lt {
+        white-space: nowrap;
+        font-size: 24px;
+        font-weight: 800;
+        font-style: italic;
+        animation: ready 1.4s ease-in-out infinite alternate;
+      }
+      @keyframes ready {
+        to {
+          opacity: 0.45;
+        }
+      }
       .menu {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
         gap: 4px;
       }
+      .menu a,
       .menu button {
         font-size: clamp(20px, 3.4vh, 30px);
         font-weight: 800;
@@ -157,6 +217,12 @@
         text-align: left;
         transition: 0.12s;
       }
+      .menu a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .menu a:hover,
+      .menu a:focus-visible,
       .menu button:hover,
       .menu button:focus-visible {
         background: #fff;
@@ -963,6 +1029,9 @@
         #title {
           background: #0d101699;
         }
+        #trb {
+          width: 38vw;
+        }
         #gau {
           width: 40px;
           height: 140px;
@@ -1023,9 +1092,13 @@
       <div class="menu">
         <button class="go" data-a="free">Drive the island</button><button data-a="events">Races</button
         ><button data-a="garage">Garage</button><button data-a="map">Map</button
-        ><button data-a="settings">Settings</button><button data-a="controls">Controls</button>
+        ><button data-a="settings">Settings</button><button data-a="controls">Controls</button
+        ><a id="fbk" class="hide" target="_blank" rel="noopener">Feedback</a>
       </div>
       <p id="kept"></p>
+      <button id="trb" data-a="trailer" aria-label="Watch the trailer">
+        <img src="/*TRAILER_COVER*/" alt="" /><span>Watch the trailer</span>
+      </button>
     </div>
     <div class="lay hide" id="pau">
       <div class="pc">
@@ -1050,6 +1123,10 @@
           ><button data-a="controls">Controls</button><button data-a="home">Main menu</button>
         </div>
       </div>
+    </div>
+    <div class="lay hide" id="trl">
+      <video id="trv" controls playsinline preload="none"></video>
+      <button data-a="back">Close</button>
     </div>
     <div class="lay hide" id="over">
       <div class="panel hide" id="evs">

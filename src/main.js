@@ -31,6 +31,8 @@ import { uniforms } from './render/uniforms.js';
 import { updateVisibility } from './render/visibility.js';
 import { makeWater } from './render/water.js';
 import { makeCity } from './scenery/city.js';
+import { bindTrailer } from './ui/trailer.js';
+import { FEEDBACK_FORM } from './config/links.js';
 import { makeFuelStations } from './scenery/fuel-station.js';
 import { makeProps } from './scenery/props.js';
 import { makeRoadLamps } from './scenery/road-lamps.js';
@@ -129,6 +131,9 @@ async function start() {
   bindWorldMap();
   buildControlsScreen();
   bindSettings();
+  bindTrailer(() => setMode('title'));
+  byId('fbk').href = FEEDBACK_FORM;
+  show('fbk', FEEDBACK_FORM);
   resize();
   addEventListener('resize', resize);
   startFreeRoam(true);
@@ -137,11 +142,32 @@ async function start() {
   await progress(0.95, 'Compiling shaders');
   await warmUp();
   await progress(1, 'Ready');
+  await firstPress();
   requestAnimationFrame(onFrame);
   byId('load').style.opacity = 0;
   setTimeout(() => show('load', 0), 750);
   show('title', 1);
   setMode('title');
+}
+
+/** Browsers keep a page silent until it is pressed, so the menu waits for that and opens with its music playing. */
+async function firstPress() {
+  if (game.sound.running) return;
+  const events = ['pointerup', 'keydown'];
+  byId('load').classList.add('ready');
+  byId('lt').textContent = 'Click or press any key to start';
+  await new Promise(resolve => {
+    const start = () => {
+      for (const kind of events) removeEventListener(kind, start);
+      clearInterval(gamepad);
+      game.sound.start();
+      resolve();
+    };
+    const gamepad = setInterval(() => {
+      if (navigator.getGamepads?.().some(pad => pad?.buttons.some(button => button.pressed))) start();
+    }, 100);
+    for (const kind of events) addEventListener(kind, start);
+  });
 }
 
 /** Starts every shader compiling at once, waits for the driver, then draws one frame of each. */

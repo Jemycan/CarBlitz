@@ -41,6 +41,7 @@ physics always agree.
 - **Add a road or track:** add an entry in `src/config/roads.js`. Terrain, junctions, markings, the
   map and traffic follow from it.
 - **Add a race:** add an entry in `src/config/events.js` naming that road.
+- **Set the feedback form:** paste its address into `src/config/links.js`, and the button appears in the menu.
 - **Change how fast players earn:** `src/config/rewards.js` holds every payout.
 - **Change how a type of car drives:** `src/config/handling.js` describes each type (muscle, rally,
   truck and so on) in a row of numbers, including how it copes with rain. `src/vehicles/physics.js` reads them.
@@ -105,7 +106,8 @@ Under `npm run dev` the browser console has `BLITZ`:
 
 Netlify builds the game from this repository with the settings in `netlify.toml`: choose "Import an
 existing project", pick the repository and deploy. Every push to the main branch then updates the site.
-Any other host works too, because the build is one static file.
+Any other host works too: build with `npm run build` and publish `dist`, which holds the game, the trailer and
+a `_headers` file that both Netlify and Cloudflare Pages read.
 
 ## Saved progress
 
