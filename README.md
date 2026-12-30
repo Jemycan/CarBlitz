@@ -3,6 +3,11 @@
 <img src="docs/media/banner.jpg" alt="CarBlitz: an open-world driving game in your browser" width="100%" />
 
 <p>
+  <a href="https://carblitz.pages.dev"><img alt="Play now, free in your browser" src="https://img.shields.io/badge/PLAY%20NOW-free%20in%20your%20browser-FF2E7E?style=for-the-badge&labelColor=0D1016" /></a>
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLSe21TAJP6lhnpNL0xf6naZKQmeEJcXo0aMDCjjh5B6JBnWG1Q/viewform"><img alt="Give feedback or report a bug" src="https://img.shields.io/badge/FEEDBACK-reviews%20and%20bugs-35B6FF?style=for-the-badge&labelColor=0D1016" /></a>
+</p>
+
+<p>
   <a href="#trailer"><b>Trailer</b></a>
   &nbsp;·&nbsp;
   <a href="#how-it-plays">How it plays</a>
@@ -31,6 +36,8 @@
 snowy passes, desert tracks and palm coast in 20 cars, through traffic, rain and a full day and night. Race,
 drift, jump and crash, and spend what you earn on faster cars and upgrades. There is nothing to install and
 no account to make.
+
+**[Play CarBlitz now](https://carblitz.pages.dev)**
 
 ## Trailer
 
@@ -216,6 +223,10 @@ come back. A save stays on that device and in that browser, and clearing the sit
 
 A computer with a recent graphics chip, and Chrome or Edge. There are four graphics levels in the settings, and
 the game adjusts its resolution as you play to stay smooth.
+
+## Feedback
+
+Played it? [Leave a review, report a bug or suggest an idea](https://docs.google.com/forms/d/e/1FAIpQLSe21TAJP6lhnpNL0xf6naZKQmeEJcXo0aMDCjjh5B6JBnWG1Q/viewform). It takes about a minute.
 
 ## How it is made
 

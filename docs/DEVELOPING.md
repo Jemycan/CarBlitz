@@ -104,10 +104,9 @@ Under `npm run dev` the browser console has `BLITZ`:
 
 ## Hosting
 
-Netlify builds the game from this repository with the settings in `netlify.toml`: choose "Import an
-existing project", pick the repository and deploy. Every push to the main branch then updates the site.
-Any other host works too: build with `npm run build` and publish `dist`, which holds the game, the trailer and
-a `_headers` file that both Netlify and Cloudflare Pages read.
+Cloudflare Pages builds the game from this repository and serves it at https://carblitz.pages.dev. Every push to the main
+branch updates the site. The settings are the build command `npm run build` and the output directory `dist`, which
+holds the game, the trailer and a `_headers` file. Any other static host works the same way.
 
 ## Saved progress
 
